@@ -101,6 +101,16 @@ st.markdown(
         object-fit: cover;
         object-position: 50% 28%;
     }
+    .heritage {
+        max-width: 88px;
+        margin-top: .65rem;
+        color: var(--green);
+        font-size: .72rem;
+        font-weight: 800;
+        line-height: 1.35;
+        text-align: center;
+        letter-spacing: .02em;
+    }
     .hero h1 {
         font-family: 'Manrope', sans-serif;
         font-size: clamp(2.2rem, 6vw, 4rem);
@@ -174,6 +184,40 @@ st.markdown(
         font-size: .88rem;
         font-weight: 600;
     }
+    .travel-card {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255,255,255,.76);
+        padding: 1.35rem;
+    }
+    .travel-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        columns: 2;
+        column-gap: 2rem;
+    }
+    .travel-place {
+        color: #5a604f;
+        font-size: .88rem;
+        font-weight: 600;
+        margin: .28rem 0;
+    }
+    .love-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        columns: 2;
+        column-gap: 2rem;
+    }
+    .love-item {
+        color: #5a604f;
+        font-size: .88rem;
+        font-weight: 600;
+        margin: .28rem 0;
+    }
+    @media (max-width: 600px) {
+        .travel-list { columns: 1; }
+        .love-list { columns: 1; }
+    }
     .footer {
         border-top: 1px solid var(--line);
         color: var(--muted);
@@ -221,6 +265,16 @@ with st.sidebar:
         "Skills (comma separated)",
         "Python, Streamlit, UI Design, Problem Solving",
     )
+    travelled_places_input = st.text_input(
+        "Travelled places (comma separated)",
+        "Japan, Korea, Singapore, Australia, Thailand",
+        placeholder="Philippines, Japan, Singapore",
+    )
+    loves_input = st.text_input(
+        "What I love (comma separated)",
+        "Socializing, Vlogging, Cycling, Running, Travelling, Vlogging, Editing, Cinematography",
+        placeholder="Socializing, Vlogging, Cycling",
+    )
 
     st.markdown("### Profile picture")
     uploaded_avatar = st.file_uploader(
@@ -263,6 +317,12 @@ with st.sidebar:
 
 initials = "".join(part[0] for part in name.split()[:2] if part) or "?"
 skill_list = [skill.strip() for skill in skills_input.split(",") if skill.strip()]
+travelled_places = [
+    place.strip()
+    for place in travelled_places_input.split(",")
+    if place.strip()
+]
+loves = [love.strip() for love in loves_input.split(",") if love.strip()]
 social_links = [
     (label, safe_link(url))
     for label, url in (("GitHub ↗", github), ("LinkedIn ↗", linkedin))
@@ -288,8 +348,11 @@ st.markdown(
     <div class="eyebrow">A little introduction</div>
     <section class="hero">
       <div class="hero-top">
-        <div class="avatar">
-          <img src="{avatar_src}" alt="{escaped(name or 'Your profile picture')}" />
+        <div>
+          <div class="avatar">
+            <img src="{avatar_src}" alt="{escaped(name or 'Your profile picture')}" />
+          </div>
+          <div class="heritage">HALF PINOY HALF JAPANESE = JAPANOY</div>
         </div>
         <div>
           <h1>{escaped(name or "Your Name")}</h1>
@@ -362,6 +425,52 @@ if skill_list:
     )
 else:
     st.caption("Add a few skills in the profile editor.")
+
+st.markdown(
+    """
+    <div class="section-heading">
+      <h2>TRAVELLED PLACES</h2>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+if travelled_places:
+    places_markup = "".join(
+        f'<li class="travel-place">{escaped(place)}</li>'
+        for place in travelled_places
+    )
+    st.markdown(
+        f'<div class="travel-card"><ul class="travel-list">{places_markup}</ul></div>',
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        '<div class="travel-card"><span style="color:#64736a;">Add places in the profile editor.</span></div>',
+        unsafe_allow_html=True,
+    )
+
+st.markdown(
+    """
+    <div class="section-heading">
+      <h2>WHAT I LOVE</h2>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+if loves:
+    loves_markup = "".join(
+        f'<li class="love-item">{escaped(love)}</li>'
+        for love in loves
+    )
+    st.markdown(
+        f'<div class="travel-card"><ul class="love-list">{loves_markup}</ul></div>',
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        '<div class="travel-card"><span style="color:#64736a;">Add interests in the profile editor.</span></div>',
+        unsafe_allow_html=True,
+    )
 
 st.markdown(
     '<div class="footer">Made with care · Built with Streamlit</div>',
