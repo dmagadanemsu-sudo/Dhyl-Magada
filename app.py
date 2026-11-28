@@ -1,4 +1,6 @@
 import html
+import base64
+from pathlib import Path
 from urllib.parse import urlparse
 
 import streamlit as st
@@ -83,8 +85,7 @@ st.markdown(
         height: 88px;
         min-width: 88px;
         border-radius: 26px;
-        display: grid;
-        place-items: center;
+        overflow: hidden;
         background: var(--green);
         color: white;
         font-family: 'Manrope', sans-serif;
@@ -92,6 +93,13 @@ st.markdown(
         font-weight: 800;
         letter-spacing: -.06em;
         box-shadow: 0 12px 28px rgba(47, 99, 73, .2);
+    }
+    .avatar img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: 50% 28%;
     }
     .hero h1 {
         font-family: 'Manrope', sans-serif;
@@ -214,6 +222,13 @@ with st.sidebar:
         "Python, Streamlit, UI Design, Problem Solving",
     )
 
+    st.markdown("### Profile picture")
+    uploaded_avatar = st.file_uploader(
+        "Upload a profile picture",
+        type=["png", "jpg", "jpeg", "webp"],
+        label_visibility="collapsed",
+    )
+
     st.markdown("### Social links")
     github = st.text_input("GitHub URL", placeholder="https://github.com/username")
     linkedin = st.text_input("LinkedIn URL", placeholder="https://linkedin.com/in/username")
@@ -256,12 +271,26 @@ social_links = [
 contact_email = email.strip()
 email_is_valid = "@" in contact_email and "." in contact_email.rsplit("@", 1)[-1]
 
+if uploaded_avatar is not None:
+    avatar_bytes = uploaded_avatar.getvalue()
+    avatar_mime = uploaded_avatar.type or "image/jpeg"
+else:
+    avatar_bytes = (Path(__file__).parent / "dhylan.jpg").read_bytes()
+    avatar_mime = "image/jpeg"
+
+avatar_src = (
+    f"data:{avatar_mime};base64,"
+    f"{base64.b64encode(avatar_bytes).decode('ascii')}"
+)
+
 st.markdown(
     f"""
     <div class="eyebrow">A little introduction</div>
     <section class="hero">
       <div class="hero-top">
-        <div class="avatar">{escaped(initials.upper())}</div>
+        <div class="avatar">
+          <img src="{avatar_src}" alt="{escaped(name or 'Your profile picture')}" />
+        </div>
         <div>
           <h1>{escaped(name or "Your Name")}</h1>
           <p class="role">{escaped(role or "Add a headline in the profile editor")}</p>
